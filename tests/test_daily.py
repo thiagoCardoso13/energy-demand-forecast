@@ -58,10 +58,29 @@ def test_data_after_issue_time_does_not_change_the_forecast():
     pd.testing.assert_frame_equal(*results)
 
 
-def test_refuses_to_forecast_before_issue_time(tmp_path):
-    with pytest.raises(ValueError, match="too early"):
-        daily(tmp_path, "2026-02-10 08:00")
+def test_a_run_before_issue_time_records_nothing(tmp_path):
+    assert "too early" in daily(tmp_path, "2026-02-10 08:00")
     assert not (tmp_path / "predictions.csv").exists()
+
+
+def test_forecast_day_refuses_to_forecast_before_issue_time():
+    with pytest.raises(ValueError, match="too early"):
+        forecast_day(
+            DEMAND["demand_mw"],
+            TEMPERATURE["temperature_c"],
+            date(2026, 2, 11),
+            at("2026-02-10 08:00"),
+            SeasonalNaive(),
+        )
+
+
+def test_a_run_delayed_past_midnight_still_fills_actuals(tmp_path):
+    daily(tmp_path, "2026-02-10 09:30")
+    # 00:30 UTC on the 12th is 01:30 in Madrid.
+    assert "too early" in daily(tmp_path, "2026-02-12 00:30")
+    table = read_predictions(tmp_path / "predictions.csv")
+    assert set(table["target_day"]) == {"2026-02-11"}
+    assert table["actual_mw"].notna().all()
 
 
 def test_stale_data_fails_but_keeps_what_was_recorded(tmp_path):

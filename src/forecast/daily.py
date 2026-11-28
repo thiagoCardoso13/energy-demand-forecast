@@ -137,6 +137,9 @@ def run(
         return f"{target} was already forecast"
     # Actual values are saved even if today's forecast cannot be made.
     save()
+    # A scheduled run delayed past midnight lands here. That is not an error.
+    if now < issue_moment(target):
+        return f"too early to forecast {target}: waiting for 10:00 Madrid"
     new = forecast_day(demand, temperature, target, now, model or make_model())
     predictions = new if predictions.empty else pd.concat([predictions, new], ignore_index=True)
     save()

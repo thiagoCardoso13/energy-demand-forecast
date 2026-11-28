@@ -15,6 +15,8 @@ Each run:
 - Same procedure as the backtest: demand up to 10:00 Madrid, model fitted with the data known for the
   first forecast of the month.
 - The first forecast recorded for a day is never replaced.
+- A run before 10:00 Madrid (for example one delayed past midnight) only fills in actual values and
+  ends without error.
 - A forecast made on or after its target day (Madrid time) is not counted in the live error.
 - No forecast is made if demand data ends more than 6 hours before the 10:00 cutoff, or if the
   temperature forecast for the day is incomplete. The run fails, and a later run tries again.
